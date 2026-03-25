@@ -1,0 +1,11 @@
+PyYAML 
+neo4j
+requests 
+tree-sitter 
+tree-sitter-languages 
+python-dotenv 
+rich 
+networkx 
+zizmor
+chromadb
+openai

@@ -1,0 +1,513 @@
+{
+  "attack_chains": [],
+  "repo_name": "google/dwh-migration-tools",
+  "summary": {
+    "risky_workflows": [
+      {
+        "threat_count": 5,
+        "tier_counts": {
+          "attack_path": 0,
+          "attack_surface": 0,
+          "hardening_gap": 5,
+          "informational": 0
+        },
+        "top_severity": "low",
+        "workflow_path": ".github/workflows/dumper_daily_vulnerability_OWASP_scan.yml"
+      },
+      {
+        "threat_count": 3,
+        "tier_counts": {
+          "attack_path": 0,
+          "attack_surface": 0,
+          "hardening_gap": 3,
+          "informational": 0
+        },
+        "top_severity": "low",
+        "workflow_path": ".github/workflows/reports.yml"
+      },
+      {
+        "threat_count": 1,
+        "tier_counts": {
+          "attack_path": 0,
+          "attack_surface": 0,
+          "hardening_gap": 1,
+          "informational": 0
+        },
+        "top_severity": "low",
+        "workflow_path": ".github/workflows/stale.yml"
+      },
+      {
+        "threat_count": 1,
+        "tier_counts": {
+          "attack_path": 0,
+          "attack_surface": 0,
+          "hardening_gap": 1,
+          "informational": 0
+        },
+        "top_severity": "low",
+        "workflow_path": ".github/workflows/tests.yml"
+      },
+      {
+        "threat_count": 0,
+        "tier_counts": {
+          "attack_path": 0,
+          "attack_surface": 0,
+          "hardening_gap": 0,
+          "informational": 0
+        },
+        "top_severity": "low",
+        "workflow_path": ".github/workflows/PR_vulnerability_OSV_scan.yml"
+      }
+    ],
+    "severity_counts": {
+      "critical": 0,
+      "high": 0,
+      "low": 10,
+      "medium": 0
+    },
+    "tier_counts": {
+      "attack_path": 0,
+      "attack_surface": 0,
+      "hardening_gap": 10,
+      "informational": 0
+    },
+    "top_patterns": [
+      {
+        "count": 2,
+        "pattern_id": "branch_protection_rule_bypass_via_workflow_permissions"
+      },
+      {
+        "count": 2,
+        "pattern_id": "secrets_in_action_inputs_or_parameters"
+      },
+      {
+        "count": 2,
+        "pattern_id": "artifact_retention_policy_not_enforced"
+      },
+      {
+        "count": 1,
+        "pattern_id": "cache_or_workspace_poisoning"
+      },
+      {
+        "count": 1,
+        "pattern_id": "central_ci_secret_store_compromise"
+      },
+      {
+        "count": 1,
+        "pattern_id": "secrets_in_job_outputs_or_summaries"
+      },
+      {
+        "count": 1,
+        "pattern_id": "secrets_in_step_outputs_or_logs"
+      }
+    ]
+  },
+  "threat_model_count": 10,
+  "workflow_count": 5,
+  "workflows": {
+    ".github/workflows/PR_vulnerability_OSV_scan.yml": [],
+    ".github/workflows/dumper_daily_vulnerability_OWASP_scan.yml": [
+      {
+        "attack_path": [
+          "artifact with secrets retained indefinitely",
+          "attacker downloads weeks or months later",
+          "secrets exfiltrated"
+        ],
+        "category": "observability",
+        "confidence": "medium",
+        "evidence": [
+          "step daily-scan/step_7 uploads artifacts",
+          "step daily-scan/step_5 references secrets"
+        ],
+        "exploit_primitive": "",
+        "impact": [
+          "secret_exposure",
+          "long_term_access"
+        ],
+        "kb_lookup_terms": [
+          "artifact_retention",
+          "retention_policy",
+          "long_term_storage"
+        ],
+        "kb_matches": [],
+        "likelihood": "low",
+        "matched_facts": [
+          "uploads_artifact",
+          "has_secrets"
+        ],
+        "mitigations": [
+          "set artifact retention policies",
+          "encrypt artifacts",
+          "implement rotation"
+        ],
+        "name": "Long Artifact Retention Policy",
+        "pattern_id": "artifact_retention_policy_not_enforced",
+        "severity": "low",
+        "threat_id": ".github/workflows/dumper_daily_vulnerability_OWASP_scan.yml::artifact_retention_policy_not_enforced",
+        "tier": "hardening_gap",
+        "workflow_path": ".github/workflows/dumper_daily_vulnerability_OWASP_scan.yml"
+      },
+      {
+        "attack_path": [
+          "attacker influences cached or persisted build state",
+          "later workflow restores the contaminated state",
+          "trusted job executes or packages attacker-controlled content"
+        ],
+        "category": "artifact_integrity",
+        "confidence": "medium",
+        "evidence": [
+          "step daily-scan/step_3 uses actions/cache"
+        ],
+        "exploit_primitive": "",
+        "impact": [
+          "artifact_poisoning",
+          "downstream_code_execution"
+        ],
+        "kb_lookup_terms": [
+          "cache_poisoning",
+          "workspace_contamination",
+          "artifact_poisoning"
+        ],
+        "kb_matches": [],
+        "likelihood": "low",
+        "matched_facts": [
+          "uses_cache",
+          "has_execution_sink"
+        ],
+        "mitigations": [
+          "scope caches by trust level",
+          "avoid shared state across trust boundaries",
+          "verify restored content before execution"
+        ],
+        "name": "Cache Or Workspace Poisoning",
+        "pattern_id": "cache_or_workspace_poisoning",
+        "severity": "low",
+        "threat_id": ".github/workflows/dumper_daily_vulnerability_OWASP_scan.yml::cache_or_workspace_poisoning",
+        "tier": "hardening_gap",
+        "workflow_path": ".github/workflows/dumper_daily_vulnerability_OWASP_scan.yml"
+      },
+      {
+        "attack_path": [
+          "CI platform secret store breached",
+          "all project secrets exposed",
+          "attacker uses secrets for lateral movement",
+          "compromised tokens used to push malicious code or releases"
+        ],
+        "category": "secret_exposure",
+        "confidence": "medium",
+        "evidence": [
+          "step daily-scan/step_5 references user-defined secret(s): ${{ secrets.NVD_API_KEY }}",
+          "workflow permission issues:write"
+        ],
+        "exploit_primitive": "",
+        "impact": [
+          "secret_exfiltration",
+          "lateral_movement",
+          "supply_chain_attack"
+        ],
+        "kb_lookup_terms": [
+          "secret_store",
+          "ci_platform_breach",
+          "circleci",
+          "platform_compromise"
+        ],
+        "kb_matches": [],
+        "likelihood": "low",
+        "matched_facts": [
+          "has_custom_secrets",
+          "has_write_token"
+        ],
+        "mitigations": [
+          "rotate secrets regularly",
+          "use short-lived OIDC tokens instead of static secrets",
+          "monitor secret access patterns",
+          "use environment-scoped secrets"
+        ],
+        "name": "CI Platform Secret Store Breach",
+        "pattern_id": "central_ci_secret_store_compromise",
+        "severity": "low",
+        "threat_id": ".github/workflows/dumper_daily_vulnerability_OWASP_scan.yml::central_ci_secret_store_compromise",
+        "tier": "hardening_gap",
+        "workflow_path": ".github/workflows/dumper_daily_vulnerability_OWASP_scan.yml"
+      },
+      {
+        "attack_path": [
+          "step writes secret to job summary",
+          "summary is public in GitHub Actions UI",
+          "attacker reads and extracts secret"
+        ],
+        "category": "secret_exposure",
+        "confidence": "medium",
+        "evidence": [
+          "step daily-scan/step_5 references secrets"
+        ],
+        "exploit_primitive": "",
+        "impact": [
+          "secret_exposure",
+          "credential_theft"
+        ],
+        "kb_lookup_terms": [
+          "job_summary",
+          "output",
+          "secret"
+        ],
+        "kb_matches": [],
+        "likelihood": "low",
+        "matched_facts": [
+          "has_secrets",
+          "job_output_or_summary"
+        ],
+        "mitigations": [
+          "use GitHub secret masking in all outputs",
+          "restrict summary visibility"
+        ],
+        "name": "Secrets in Job Summaries",
+        "pattern_id": "secrets_in_job_outputs_or_summaries",
+        "severity": "low",
+        "threat_id": ".github/workflows/dumper_daily_vulnerability_OWASP_scan.yml::secrets_in_job_outputs_or_summaries",
+        "tier": "hardening_gap",
+        "workflow_path": ".github/workflows/dumper_daily_vulnerability_OWASP_scan.yml"
+      },
+      {
+        "attack_path": [
+          "step with if: failure() echoes secret to step summary",
+          "summary is public in GitHub Actions UI",
+          "attacker reads and extracts secret"
+        ],
+        "category": "secret_exposure",
+        "confidence": "medium",
+        "evidence": [
+          "step daily-scan/step_5 references secrets"
+        ],
+        "exploit_primitive": "",
+        "impact": [
+          "secret_exposure",
+          "credential_theft"
+        ],
+        "kb_lookup_terms": [
+          "step_output",
+          "job_summary",
+          "secret_exposure"
+        ],
+        "kb_matches": [],
+        "likelihood": "low",
+        "matched_facts": [
+          "has_secrets",
+          "step_uses_output",
+          "has_execution_sink"
+        ],
+        "mitigations": [
+          "use GitHub secret masking in all outputs",
+          "avoid echo/print in error paths"
+        ],
+        "name": "Secrets Exposed in Step Outputs",
+        "pattern_id": "secrets_in_step_outputs_or_logs",
+        "severity": "low",
+        "threat_id": ".github/workflows/dumper_daily_vulnerability_OWASP_scan.yml::secrets_in_step_outputs_or_logs",
+        "tier": "hardening_gap",
+        "workflow_path": ".github/workflows/dumper_daily_vulnerability_OWASP_scan.yml"
+      }
+    ],
+    ".github/workflows/reports.yml": [
+      {
+        "attack_path": [
+          "artifact with secrets retained indefinitely",
+          "attacker downloads weeks or months later",
+          "secrets exfiltrated"
+        ],
+        "category": "observability",
+        "confidence": "medium",
+        "evidence": [
+          "step test/step_5 uploads artifacts",
+          "step test/jacoco references secrets"
+        ],
+        "exploit_primitive": "",
+        "impact": [
+          "secret_exposure",
+          "long_term_access"
+        ],
+        "kb_lookup_terms": [
+          "artifact_retention",
+          "retention_policy",
+          "long_term_storage"
+        ],
+        "kb_matches": [],
+        "likelihood": "low",
+        "matched_facts": [
+          "uploads_artifact",
+          "has_secrets"
+        ],
+        "mitigations": [
+          "set artifact retention policies",
+          "encrypt artifacts",
+          "implement rotation"
+        ],
+        "name": "Long Artifact Retention Policy",
+        "pattern_id": "artifact_retention_policy_not_enforced",
+        "severity": "low",
+        "threat_id": ".github/workflows/reports.yml::artifact_retention_policy_not_enforced",
+        "tier": "hardening_gap",
+        "workflow_path": ".github/workflows/reports.yml"
+      },
+      {
+        "attack_path": [
+          "workflow with write token pushes to main branch",
+          "branch protection rule misconfigured",
+          "attacker pushes code without review"
+        ],
+        "category": "permission_abuse",
+        "confidence": "medium",
+        "evidence": [
+          "job test permission pull-requests:write"
+        ],
+        "exploit_primitive": "",
+        "impact": [
+          "repo_tampering",
+          "privilege_escalation"
+        ],
+        "kb_lookup_terms": [
+          "branch_protection",
+          "bypass",
+          "write_token"
+        ],
+        "kb_matches": [],
+        "likelihood": "low",
+        "matched_facts": [
+          "has_write_token",
+          "has_supply_chain_write"
+        ],
+        "mitigations": [
+          "apply branch protection to GitHub Apps and PATs",
+          "use rule enforcement"
+        ],
+        "name": "Branch Protection Rule Bypass via Workflow",
+        "pattern_id": "branch_protection_rule_bypass_via_workflow_permissions",
+        "severity": "low",
+        "threat_id": ".github/workflows/reports.yml::branch_protection_rule_bypass_via_workflow_permissions",
+        "tier": "hardening_gap",
+        "workflow_path": ".github/workflows/reports.yml"
+      },
+      {
+        "attack_path": [
+          "developer passes secret to third-party action",
+          "action logs inputs before running",
+          "secret leaked in action logs"
+        ],
+        "category": "secret_exposure",
+        "confidence": "medium",
+        "evidence": [
+          "step test/jacoco references secrets",
+          "step test/jacoco passes secret to madrapps/jacoco-report@v1.7.2 via with.token"
+        ],
+        "exploit_primitive": "",
+        "impact": [
+          "secret_exposure",
+          "credential_theft"
+        ],
+        "kb_lookup_terms": [
+          "action_input",
+          "secret",
+          "logging"
+        ],
+        "kb_matches": [],
+        "likelihood": "low",
+        "matched_facts": [
+          "has_secrets",
+          "passes_secret_to_external_action"
+        ],
+        "mitigations": [
+          "use GitHub secret references",
+          "don't pass secrets as action inputs"
+        ],
+        "name": "Secrets Passed to Action Input Parameters",
+        "pattern_id": "secrets_in_action_inputs_or_parameters",
+        "severity": "low",
+        "threat_id": ".github/workflows/reports.yml::secrets_in_action_inputs_or_parameters",
+        "tier": "hardening_gap",
+        "workflow_path": ".github/workflows/reports.yml"
+      }
+    ],
+    ".github/workflows/stale.yml": [
+      {
+        "attack_path": [
+          "workflow with write token pushes to main branch",
+          "branch protection rule misconfigured",
+          "attacker pushes code without review"
+        ],
+        "category": "permission_abuse",
+        "confidence": "medium",
+        "evidence": [
+          "workflow permission pull-requests:write",
+          "workflow permission issues:write"
+        ],
+        "exploit_primitive": "",
+        "impact": [
+          "repo_tampering",
+          "privilege_escalation"
+        ],
+        "kb_lookup_terms": [
+          "branch_protection",
+          "bypass",
+          "write_token"
+        ],
+        "kb_matches": [],
+        "likelihood": "low",
+        "matched_facts": [
+          "has_write_token",
+          "has_supply_chain_write"
+        ],
+        "mitigations": [
+          "apply branch protection to GitHub Apps and PATs",
+          "use rule enforcement"
+        ],
+        "name": "Branch Protection Rule Bypass via Workflow",
+        "pattern_id": "branch_protection_rule_bypass_via_workflow_permissions",
+        "severity": "low",
+        "threat_id": ".github/workflows/stale.yml::branch_protection_rule_bypass_via_workflow_permissions",
+        "tier": "hardening_gap",
+        "workflow_path": ".github/workflows/stale.yml"
+      }
+    ],
+    ".github/workflows/tests.yml": [
+      {
+        "attack_path": [
+          "developer passes secret to third-party action",
+          "action logs inputs before running",
+          "secret leaked in action logs"
+        ],
+        "category": "secret_exposure",
+        "confidence": "medium",
+        "evidence": [
+          "step build/step_3 references secrets",
+          "step build/step_3 passes secret to arduino/setup-protoc@v3 via with.repo-token"
+        ],
+        "exploit_primitive": "",
+        "impact": [
+          "secret_exposure",
+          "credential_theft"
+        ],
+        "kb_lookup_terms": [
+          "action_input",
+          "secret",
+          "logging"
+        ],
+        "kb_matches": [],
+        "likelihood": "low",
+        "matched_facts": [
+          "has_secrets",
+          "passes_secret_to_external_action"
+        ],
+        "mitigations": [
+          "use GitHub secret references",
+          "don't pass secrets as action inputs"
+        ],
+        "name": "Secrets Passed to Action Input Parameters",
+        "pattern_id": "secrets_in_action_inputs_or_parameters",
+        "severity": "low",
+        "threat_id": ".github/workflows/tests.yml::secrets_in_action_inputs_or_parameters",
+        "tier": "hardening_gap",
+        "workflow_path": ".github/workflows/tests.yml"
+      }
+    ]
+  }
+}

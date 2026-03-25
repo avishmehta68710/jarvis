@@ -1,0 +1,2 @@
+repo_name,top_severity,threat_model_count,workflow_count,top_pattern_1,top_pattern_2,top_pattern_3
+google/dwh-migration-tools,low,10,5,branch_protection_rule_bypass_via_workflow_permissions:2,secrets_in_action_inputs_or_parameters:2,artifact_retention_policy_not_enforced:2
